@@ -1,0 +1,51 @@
+# Ultralytics YOLOv11n training config for mosquito detection at 416px
+model: yolov11n.pt
+mode: train
+imgsz: 416
+
+# Update these paths to point at the mosquito dataset
+data:
+  train: /path/to/mosquito/train/images
+  val: /path/to/mosquito/val/images
+  names:
+    0: mosquito
+
+# CPU-friendly training hyperparameters
+device: cpu
+batch: 6
+workers: 2
+epochs: 240
+patience: 140
+amp: false
+optimizer: AdamW
+lr0: 0.0018
+lrf: 0.01
+momentum: 0.94
+weight_decay: 0.00045
+warmup_epochs: 6.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.1
+
+augmentations:
+  module: training.vision.augment
+  pipeline:
+    - type: MosaicAugmentor
+      params:
+        img_size: 416
+        mosaic_scale: [0.65, 1.35]
+        p: 0.55
+        min_visibility: 0.02
+    - type: RandomCropAugmentor
+      params:
+        scale: [0.65, 1.0]
+        p: 0.45
+        min_visibility: 0.05
+    - type: MultiScaleAugmentor
+      params:
+        sizes: [384, 416, 448, 512]
+        min_visibility: 0.02
+
+notes:
+  - "High-resolution CPU run; expect smaller batches and longer epochs."
+  - "Pre-caching datasets on fast storage helps amortize CPU dataloader cost."
+  - "Override dataset paths with absolute locations before training."

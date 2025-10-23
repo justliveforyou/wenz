@@ -1,0 +1,51 @@
+# Ultralytics YOLOv8n training config for mosquito detection at 320px
+model: yolov8n.pt
+mode: train
+imgsz: 320
+
+# Update these paths to point at the mosquito dataset
+data:
+  train: /path/to/mosquito/train/images
+  val: /path/to/mosquito/val/images
+  names:
+    0: mosquito
+
+# CPU-friendly training hyperparameters
+device: cpu
+batch: 8                 # keep batches small for CPU memory constraints
+workers: 2               # few dataloader workers to avoid oversubscription
+epochs: 200
+patience: 100
+amp: false               # mixed precision is not available on CPU
+optimizer: AdamW
+lr0: 0.002
+lrf: 0.01
+momentum: 0.937
+weight_decay: 0.0005
+warmup_epochs: 5.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.1
+
+augmentations:
+  module: training.vision.augment
+  pipeline:
+    - type: MosaicAugmentor
+      params:
+        img_size: 320
+        mosaic_scale: [0.6, 1.4]
+        p: 0.6
+        min_visibility: 0.02
+    - type: RandomCropAugmentor
+      params:
+        scale: [0.7, 1.0]
+        p: 0.4
+        min_visibility: 0.05
+    - type: MultiScaleAugmentor
+      params:
+        sizes: [320, 352, 384, 416]
+        min_visibility: 0.02
+
+notes:
+  - "Designed for CPU-only training; expect longer epochs but stable convergence."
+  - "Start with 200 epochs and adjust patience as needed for your dataset."
+  - "Ensure dataset paths are updated before running the training command."
